@@ -1,5 +1,7 @@
 package com.workflow.approval.config;
 
+import org.springframework.beans.factory.annotation.Value;
+import java.util.Arrays;
 import com.workflow.approval.security.CustomUserDetailsService;
 import com.workflow.approval.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.*;
@@ -26,6 +28,8 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final CustomUserDetailsService userDetailsService;
+    @Value("${app.cors.allowed-origin-patterns}")
+    private String allowedOriginPatterns;
 
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter,
@@ -76,10 +80,11 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(List.of(
-                "http://localhost:5173",
-                "http://localhost:3000"
-        ));
+        configuration.setAllowedOriginPatterns(
+                Arrays.stream(allowedOriginPatterns.split(","))
+                        .map(String::trim)
+                        .toList()
+        );
 
         configuration.setAllowedMethods(List.of(
                 "GET",
